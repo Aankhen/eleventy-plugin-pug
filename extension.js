@@ -8,6 +8,7 @@ import DEFAULT_PUG_OPTIONS from './defaults.js'
 const debug 	= debugUtil('Eleventy:Plugins:Pug')
 const debugDev 	= debugUtil('Dev:Eleventy:Plugins:Pug')
 
+let cache = {}
 
 export default {
 	outputFileExtension: 'html',
@@ -16,6 +17,7 @@ export default {
 	async init() {
 		debug('Plugin initialized.')
 		debugDev('%O', this)
+		cache = {}
 	},
 
 	/**
@@ -55,6 +57,9 @@ export default {
 				arg
 			)
 
+			const key = JSON.stringify({ renderOptions, arg, inputPath })
+			const compiled = (cache[key] ??= pug.compile(inputSource, renderOptions))
+
 			// console.log('\n\nrenderOptions: %O\n\n', renderOptions)
 
 			/*
@@ -67,7 +72,7 @@ export default {
 			 *			- @see: `CustomEngine.getCompileCacheKey()`
 			 *			- would this actually speed up build times for large projects?
 			 */
-			return pug.render(inputSource, renderOptions)
+			return compiled(inputSource, renderOptions)
 		}
 	}
 }
